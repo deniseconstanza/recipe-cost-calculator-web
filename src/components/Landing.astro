@@ -1,0 +1,74 @@
+---
+import Calculator from './Calculator';
+import { content, paths, type Locale } from '../content/site';
+import { products, productUrl } from '../config/products';
+import '../styles/global.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = content[locale];
+const other: Locale = locale === 'en' ? 'es' : 'en';
+const origin = Astro.site ?? new URL('https://example.com');
+const canonical = new URL(paths[locale], origin).href;
+const socialImage = new URL('/social-card.svg', origin).href;
+const orderedProducts = locale === 'en' ? [products.en, products.es] : [products.es, products.en];
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faqs.map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) };
+const toolSchema = { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.title, description: t.description, applicationCategory: 'BusinessApplication', operatingSystem: 'Any', isAccessibleForFree: true, inLanguage: locale, url: canonical };
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f4eb" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={new URL(paths.en, origin).href} />
+    <link rel="alternate" hreflang="es" href={new URL(paths.es, origin).href} />
+    <link rel="alternate" hreflang="x-default" href={new URL(paths.en, origin).href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'es_CL'} />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(toolSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{locale === 'en' ? 'Skip to content' : 'Saltar al contenido'}</a>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href={paths[locale]} aria-label={locale === 'en' ? 'Recipe Cost Lab home' : 'Inicio de Recipe Cost Lab'}><span class="brand-mark">✳</span><span>recipe<span class="brand-highlight">cost</span><small>LAB</small></span></a>
+        <nav aria-label={locale === 'en' ? 'Main navigation' : 'Navegación principal'}>
+          <a href="#calculator">{t.navTool}</a><a href="#how-it-works">{t.navGuide}</a><a href="#templates">{t.navTemplates}</a><a href="#faq">{t.navFaq}</a>
+        </nav>
+        <div class="nav-actions"><a class="language-link" href={paths[other]} lang={other} hreflang={other}>{t.switch}</a><a class="nav-cta" href="#templates">{t.navCta} <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy"><p class="eyebrow"><span class="eyebrow-dot"></span>{t.tag}</p><h1>{t.heroTitle}<br /><em>{t.heroAccent}</em></h1><p class="hero-description">{t.heroText}</p>
+            <div class="hero-actions"><a class="button button-primary" href="#calculator">{t.heroAction} <span aria-hidden="true">↗</span></a><a class="text-link" href="#templates">{t.heroSecondary} <span aria-hidden="true">→</span></a></div>
+            <p class="hero-trust"><span aria-hidden="true">✓</span>{t.heroNote}</p>
+          </div>
+          <div class="hero-art" aria-hidden="true"><div class="art-circle art-circle-one"></div><div class="art-circle art-circle-two"></div><div class="art-card art-card-back"><span class="art-label">{locale === 'en' ? 'INGREDIENTS' : 'INGREDIENTES'}</span><span class="art-line"></span><span class="art-line short"></span><span class="art-line"></span></div><div class="art-card art-card-front"><span class="art-topline"><span class="art-icon">✳</span><span>{locale === 'en' ? 'PRICE / PORTION' : 'PRECIO / UNIDAD'}</span></span><strong>{locale === 'en' ? '$1.58' : '$1,58'}</strong><span class="art-bottom"><span>{locale === 'en' ? 'Cost $0.95' : 'Costo $0,95'}</span><span>{locale === 'en' ? '↗ 40% target' : '↗ objetivo 40%'}</span></span></div><div class="art-sticker">{locale === 'en' ? 'made with care' : 'hecho con cuidado'}<br /><b>{locale === 'en' ? 'priced with clarity' : 'precio con claridad'}</b></div></div>
+        </div>
+        <div class="container hero-ribbon"><span>✦ {t.miniOne}</span><span>✦ {t.miniTwo}</span><span>✦ {t.miniThree}</span></div>
+      </section>
+
+      <div class="container calculator-position"><Calculator client:load locale={locale} /></div>
+
+      <section class="guide-section" id="how-it-works"><div class="container"><div class="section-intro"><p class="eyebrow">{t.guideEyebrow}</p><h2>{t.guideTitle}</h2><p>{t.guideText}</p></div><div class="steps-grid">{t.steps.map(([number, title, description]) => <article class="step-card"><span class="step-number">{number}</span><h3>{title}</h3><p>{description}</p></article>)}</div></div></section>
+
+      <section class="explain-section"><div class="container explain-grid"><div><p class="eyebrow">{t.explainEyebrow}</p><h2>{t.explainTitle}</h2><p>{t.explainText}</p></div><div class="formula-card"><span>{t.formulaLabel}</span><strong>{t.formula}</strong><div class="formula-decoration" aria-hidden="true">÷ <span>−</span> %</div></div></div></section>
+
+      <section class="template-section" id="templates"><div class="container"><div class="section-intro"><p class="eyebrow">{t.compareEyebrow}</p><h2>{t.compareTitle}</h2><p>{t.compareText}</p></div><div class="compare-grid"><article class="compare-card free-card"><span class="card-kicker">01 / WEB</span><h3>{t.freeTitle}</h3><strong class="card-price">{t.freePrice}</strong><ul>{t.freeList.map(item => <li><span aria-hidden="true">✓</span>{item}</li>)}</ul><a class="button button-secondary" href="#calculator">{t.heroAction}</a></article><article class="compare-card paid-card"><span class="card-kicker">02 / EXCEL</span><h3>{t.fullTitle}</h3><p>{locale === 'en' ? 'Choose the workbook that fits your language and working currency.' : 'Elige la plantilla que corresponda a tu idioma y moneda de trabajo.'}</p><ul>{t.fullList.map(item => <li><span aria-hidden="true">✓</span>{item}</li>)}</ul><div class="product-list">{orderedProducts.map((product, i) => <div class="product-row"><div><span class="product-language">{i === 0 ? t.featured : t.other}</span><strong>{product.name}</strong><small>{t.oneTime}: {product.price}</small></div><a href={productUrl(i === 0 ? locale : other)} target="_blank" rel="noopener noreferrer" aria-label={`${t.browse}: ${product.name}`}>{t.browse} <span aria-hidden="true">↗</span></a></div>)}</div></article></div></div></section>
+
+      <section class="faq-section" id="faq"><div class="container faq-grid"><div><p class="eyebrow">{t.faqEyebrow}</p><h2>{t.faqTitle}</h2></div><div class="faq-list">{t.faqs.map(([question, answer]) => <details><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></div></section>
+    </main>
+    <footer class="site-footer"><div class="container footer-inner"><div><a class="brand footer-brand" href={paths[locale]}><span class="brand-mark">✳</span><span>recipe<span class="brand-highlight">cost</span><small>LAB</small></span></a><p>{t.footer}</p></div><div class="footer-links"><a href="#calculator">{t.navTool}</a><a href="#templates">{t.navTemplates}</a><a href={paths[other]} hreflang={other}>{t.switch}</a></div></div><div class="container footer-bottom"><span>© {new Date().getFullYear()} Recipe Cost Lab</span><span>{t.footerNote}</span></div></footer>
+  </body>
+</html>
