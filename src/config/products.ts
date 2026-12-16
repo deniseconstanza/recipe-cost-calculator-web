@@ -6,7 +6,7 @@ export const products = {
   en: {
     name: 'Recipe Cost Calculator & Profit Tracker',
     price: 'USD 5.49',
-    url: null as string | null,
+    url: 'https://denisecebrian.gumroad.com/l/recipe-cost-calculator' as string | null,
   },
   es: {
     name: 'Calculadora de Costos de Recetas y Rentabilidad',
